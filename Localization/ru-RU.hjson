@@ -5560,7 +5560,7 @@ Mods: {
 			}
 
 			SoulOfTheKeeper: {
-				DisplayName: Душа храненителя
+				DisplayName: Душа хранителя
 				Tooltip:
 					'''
 					Увеличивает шанс критического удара и скорость добычи на 5%
