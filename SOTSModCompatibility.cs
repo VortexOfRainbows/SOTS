@@ -344,7 +344,8 @@ namespace SOTS
                 "RockingHorse",
                 "PintOPunch",
                 "FishBomb",
-                "Sunbulb"
+                "Sunbulb",
+                "ExperimentalInjection"
             });
 
             tru.Call("AddNeuterItems", this, new[]
