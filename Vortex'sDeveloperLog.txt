@@ -73,6 +73,8 @@ N/A
 
 Daily Log:
 
+--- Hotfix 0.25.1.10 ---
+
 12/22/26
 1. Fixed bug with AA and Fargos causing worldgen to crash
 2. Optimizations to player-owned Curse Particles (huge overhead optimization):
