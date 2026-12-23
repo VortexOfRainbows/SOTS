@@ -1556,8 +1556,7 @@ namespace SOTS
 			{
 				if (_lastScreenSize != new Vector2(Main.screenWidth, Main.screenHeight))
 				{
-					if (primitives != null)
-						primitives.LoadContent(Main.graphics.GraphicsDevice);
+					primitives?.LoadContent(Main.graphics.GraphicsDevice);
 					if (SOTSDetours.TargetProj != null)
 						SOTSDetours.ResizeTargets();
 				}

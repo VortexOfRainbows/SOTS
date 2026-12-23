@@ -86,6 +86,8 @@ Daily Log:
 	2. Curse particles lists are no longer stored on independent projectiles, meaning projectiles are no longer searched for drawing particles (though the steps are still included for drawing telegraphs and such).
 	3. Generally the boss should be slightly more optimized but improvement should be nothing crazy (the player-owned curse projectile changes should be more impactful)
 	4. Tested in multiplayer (should work)
+4. Fix issue with render targets resize leaking memory on window resize
+5. Stackable debuff drawing no longer requests assets to draw with unless the a debuff is active
 
 --- Hotfix 0.25.1.9 ---
 

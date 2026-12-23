@@ -4,8 +4,6 @@ using Microsoft.Xna.Framework;
 using System.Linq;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Steamworks;
 
 namespace SOTS.Prim
 {
@@ -13,18 +11,20 @@ namespace SOTS.Prim
 	{
 		public const int DrawProjectile = 1;
 		public const int DrawNPC = 2;
-		public List<PrimTrail> _trails = new List<PrimTrail>();
+		public List<PrimTrail> _trails = [];
 
 		public RenderTarget2D primTargetNPC;
 		public RenderTarget2D primTargetProjectile;
 		public void LoadContent(GraphicsDevice GD)
-		{
-			primTargetNPC = new RenderTarget2D(GD, Main.screenWidth / 2, Main.screenHeight / 2);
+        {
+            primTargetNPC?.Dispose();
+            primTargetProjectile?.Dispose();
+            primTargetNPC = new RenderTarget2D(GD, Main.screenWidth / 2, Main.screenHeight / 2);
 			primTargetProjectile = new RenderTarget2D(GD, Main.screenWidth / 2, Main.screenHeight / 2);
 		}
 		public void DrawTrailsNPC(SpriteBatch spriteBatch, GraphicsDevice gD)
 		{
-			List<PrimTrail> pixelTrails = new List<PrimTrail>();
+			List<PrimTrail> pixelTrails = [];
 			foreach (PrimTrail trail in _trails.ToArray().Where(x => x.DrawType == DrawNPC))
 				if (trail.Pixellated && !trail.Disabled)
 					pixelTrails.Add(trail);
@@ -46,8 +46,8 @@ namespace SOTS.Prim
 		}
 		public void DrawTargetNPC(SpriteBatch spriteBatch)
 		{
-			List<PrimTrail> pixelTrails = new List<PrimTrail>();
-			List<PrimTrail> nonpixelTrails = new List<PrimTrail>();
+			List<PrimTrail> pixelTrails = [];
+			List<PrimTrail> nonpixelTrails = [];
 			foreach (PrimTrail trail in _trails.ToArray().Where(x => x.DrawType == DrawNPC))
 			{
 				if (trail.Pixellated && !trail.Disabled)
@@ -69,7 +69,7 @@ namespace SOTS.Prim
 		}
 		public void DrawTrailsProj(SpriteBatch spriteBatch, GraphicsDevice gD)
 		{
-			List<PrimTrail> pixelTrails = new List<PrimTrail>();
+			List<PrimTrail> pixelTrails = [];
 			foreach (PrimTrail trail in _trails.ToArray().Where(x => x.DrawType == DrawProjectile))
 				if (trail.Pixellated && !trail.Disabled)
 					pixelTrails.Add(trail);

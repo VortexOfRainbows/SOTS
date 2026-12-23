@@ -384,18 +384,25 @@ namespace SOTS.Common.GlobalNPCs
             spriteBatch.Draw(texture, pos - screenPos, frame, drawColor, 0f, origin, 1f, SpriteEffects.None, 0f);
             Height += 24;
         }
+        private bool HasAnyCounter() =>
+            PlatinumCurse > 0 || HarvestCurse > 0 || DestableCurse > 0 ||
+            BleedingCurse > 0 || BlazingCurse > 0 || AnomalyCurse > 0 ||
+            BlightCurse > 0 || CrystalCurse > 0 || DamageCurse > 0;
         public override void PostDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             int height = 18;
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/PlatinumCurse").Value, ref PlatinumCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.SoulLootingColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Harvesting").Value, ref HarvestCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.DestabilizeColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Destabilized").Value, ref DestableCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 0, 0), Request<Texture2D>("SOTS/Common/GlobalNPCs/Bleeding").Value, ref BleedingCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 200, 10), Request<Texture2D>("SOTS/Common/GlobalNPCs/BurntDefense").Value, ref BlazingCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.VoidAnomaly, Request<Texture2D>("SOTS/Common/GlobalNPCs/AnomalyCurse").Value, ref AnomalyCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.ToothAcheLime, Request<Texture2D>("SOTS/Common/GlobalNPCs/BlightCurse").Value, ref BlightCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/CrystalCurse").Value, ref CrystalCurse, ref height);
-            DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.Lerp(Color.White, ColorHelper.EarthColor, 0.66f), Request<Texture2D>("SOTS/Common/GlobalNPCs/DamageCurse").Value, ref DamageCurse, ref height);
+            if(HasAnyCounter())
+            {
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/PlatinumCurse").Value, ref PlatinumCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.SoulLootingColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Harvesting").Value, ref HarvestCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.DestabilizeColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Destabilized").Value, ref DestableCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 0, 0), Request<Texture2D>("SOTS/Common/GlobalNPCs/Bleeding").Value, ref BleedingCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 200, 10), Request<Texture2D>("SOTS/Common/GlobalNPCs/BurntDefense").Value, ref BlazingCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.VoidAnomaly, Request<Texture2D>("SOTS/Common/GlobalNPCs/AnomalyCurse").Value, ref AnomalyCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.ToothAcheLime, Request<Texture2D>("SOTS/Common/GlobalNPCs/BlightCurse").Value, ref BlightCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/CrystalCurse").Value, ref CrystalCurse, ref height);
+                DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.Lerp(Color.White, ColorHelper.EarthColor, 0.66f), Request<Texture2D>("SOTS/Common/GlobalNPCs/DamageCurse").Value, ref DamageCurse, ref height);
+            }
         }
         public void StackDebuff(NPC npc, Player player, ref int Debuff, int amount = 1, int netType = 0)
         {
