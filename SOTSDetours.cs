@@ -213,7 +213,7 @@ namespace SOTS
 			//Main.NewText("resized");
 			Main.QueueMainThreadAction(() =>
 			{
-				TargetProj.Dispose();
+				TargetProj?.Dispose();
 				TargetProj = new RenderTarget2D(Main.instance.GraphicsDevice, Main.screenWidth, Main.screenHeight);
 			});
 			GreenScreenManager.UpdateWindowSize(Main.instance.GraphicsDevice, Main.screenWidth, Main.screenHeight);
