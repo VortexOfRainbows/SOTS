@@ -42,9 +42,8 @@ Update Objectives:
 11. Tiles that repel and attract Anomaly spawns (Anomaly Interference Device)
 	1. Interference -> D.E.F.E Wormhole convert
 12. Sanctuary Lanterns (hang from ceiling very cool)
-13. BUG: "Does anyone else have an issue where the void bar keeps reverting its X-position? I change it to 1435, then on tmod reload it's 1400 again"
-14. Found a bug with the shattered dreams item when you have no mana and try attacking it just starts calling down the stars insanely fast
-15. Cool Idea: Destroyer summon staff
+13. Found a bug with the shattered dreams item when you have no mana and try attacking it just starts calling down the stars insanely fast
+14. Cool Idea: Destroyer summon staff
 
 ---WIP List---
 N/A
@@ -73,6 +72,14 @@ N/A
 N/A
 
 Daily Log:
+
+12/22/26
+1. Fixed bug with AA and Fargos causing worldgen to crash
+2. Optimizations to player-owned Curse Particles:
+	1. Curse particles are no longer owned by individual players and are now in a universal list (in multiplayer worlds, it will no longer repeat updates and drawing steps for all players)
+	2. Curse particles lists are no longer stored on independent projectiles, meaning projectiles are no longer searched for drawing (this removes over 1000 extraneous drawing steps, even more in multiplayer when combined with the previous change)
+	3. Some other random overhead steps that were expensive in multiplayer removed
+	4. I tested this in multiplayer, so it should work!
 
 --- Hotfix 0.25.1.9 ---
 

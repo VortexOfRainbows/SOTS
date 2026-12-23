@@ -158,8 +158,6 @@ namespace SOTS.Projectiles.Pyramid
 				}
 				if (aiCounter > 4000)
 					Projectile.Kill();
-				if(Projectile.numUpdates == 0)
-					catalogueParticles();
 				return;
 			}
 			else if (aiCounter >= ThrowDuration)
@@ -188,8 +186,9 @@ namespace SOTS.Projectiles.Pyramid
 					{
 						for (float i = 0; i < 1; i += increment)
 						{
-							CurseFoam nextFoam = new CurseFoam(Projectile.Center + i * Projectile.velocity - Projectile.velocity, Main.rand.NextVector2Circular(1, 1) * (0.9f - chargeProgress * 0.35f) + Projectile.velocity * 0.2f, (1 + Main.rand.NextFloat(-0.1f, 0.1f)) * 0.8f * (1f + 0.225f * chargeProgress), false);
-							foamParticleList1.Add(nextFoam);
+							CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center + i * Projectile.velocity - Projectile.velocity, 
+								Main.rand.NextVector2Circular(1, 1) * (0.9f - chargeProgress * 0.35f) + Projectile.velocity * 0.2f, 
+								(1 + Main.rand.NextFloat(-0.1f, 0.1f)) * 0.8f * (1f + 0.225f * chargeProgress), Projectile));
 						}
 						if (Main.rand.NextBool(3))
 						{
@@ -258,38 +257,8 @@ namespace SOTS.Projectiles.Pyramid
 				player.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, 0f);
                 player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, MathHelper.WrapAngle((Projectile.Center - player.Center).ToRotation() * player.gravDir - MathHelper.PiOver2));
             }
-			if(Projectile.numUpdates == 0 && aiCounter <= 3600)
-				catalogueParticles();
-		}
-		public List<CurseFoam> foamParticleList1 = new List<CurseFoam>();
-		public void catalogueParticles()
-		{
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				CurseFoam particle = foamParticleList1[i];
-				particle.Update();
-				if (!particle.active)
-				{
-					particle = null;
-					foamParticleList1.RemoveAt(i);
-					i--;
-				}
-				else
-				{
-					particle.Update();
-					if (!particle.active)
-					{
-						particle = null;
-						foamParticleList1.RemoveAt(i);
-						i--;
-					}
-					else
-                    {
-						particle.scale *= 1.01f;
-						particle.position += particle.velocity * 0.975f;
-					}
-				}
-			}
+			//if(Projectile.numUpdates == 0 && aiCounter <= 3600)
+			//	catalogueParticles();
 		}
 		public void Explosion(int num = 1)
         {
@@ -312,10 +281,11 @@ namespace SOTS.Projectiles.Pyramid
 					dust.scale *= 1.6f;
 					dust.alpha = Projectile.alpha;
 					dust.velocity += circular * Main.rand.NextFloat(0.5f, 1.4f);
-					if (Main.rand.NextBool((!SOTS.Config.lowFidelityMode ? 2 : 3)))
+					if (Main.rand.NextBool(!SOTS.Config.lowFidelityMode ? 2 : 3))
 					{
-						CurseFoam nextFoam = new CurseFoam(Projectile.Center, Main.rand.NextVector2Circular(1, 1) + 0.4f * dust.velocity.RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(-15, 15))), (1 + Main.rand.NextFloat(-0.1f, 0.1f)) * 0.9f * (1f + 0.1f * chargeProgress), false);
-						foamParticleList1.Add(nextFoam);
+						CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center,
+							Main.rand.NextVector2Circular(1, 1) + 0.4f * dust.velocity.RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(-15, 15))),
+                            (1 + Main.rand.NextFloat(-0.1f, 0.1f)) * 0.9f * (1f + 0.1f * chargeProgress), Projectile));
 					}
 				}
 			}

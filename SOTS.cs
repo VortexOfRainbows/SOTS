@@ -131,7 +131,7 @@ namespace SOTS
 				AutoloadSounds = true
 			};
 		}*/
-        public static int PlayerCount = 0;
+        //public static int PlayerCount = 0;
 		public override void Load()
 		{
 			//SOTSGlowmasks.LoadGlowmasks();

@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace SOTS.Dusts
@@ -18,7 +19,7 @@ namespace SOTS.Dusts
 	{
 		public override void OnSpawn(Dust dust)
 		{
-			UpdateType = 67;
+			UpdateType = DustID.IceRod;
 			dust.frame = new Rectangle(1, 1 + Main.rand.Next(3) * 10, 8, 8);
 			dust.velocity.Y = Main.rand.Next(-10, 11) * 0.15f;
 			dust.velocity.X = Main.rand.Next(-10, 11) * 0.15f;

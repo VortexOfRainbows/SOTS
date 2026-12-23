@@ -690,12 +690,12 @@ namespace SOTS
                 FakePlayerDrawing.DrawFakePlayers(2, DrawStateID.All); //Subspace servant has no shader, and thus can be drawn in its entirety right away
 
                 ConduitHelper.PreDrawBeforePlayers();
+				CurseHelper.DrawPlayerFoam(Main.spriteBatch);
                 for (int i = 0; i < Main.player.Length; i++)
-				{
+                {
 					Player player = Main.player[i];
 					if (player.active)
 					{
-						CurseHelper.DrawPlayerFoam(Main.spriteBatch, player);
 						ConduitHelper.DrawPlayerEffectOutline(player);
                     }
                 }

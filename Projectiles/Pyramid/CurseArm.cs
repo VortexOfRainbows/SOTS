@@ -107,7 +107,7 @@ namespace SOTS.Projectiles.Pyramid
                         }
 						else
                         {
-							dustList.Add(new CurseFoam(finalPosition + rotationaPosMod.SafeNormalize(Vector2.Zero) * 2 * scale * (0.5f * (float)Math.Pow((1280.0 / distance), 0.2)), rotational, Main.rand.NextFloat(0.9f, 1.1f) * scale, true, draggingType ? 2.5f : 1));
+							dustList.Add(new CurseFoam(finalPosition + rotationaPosMod.SafeNormalize(Vector2.Zero) * 2 * scale * (0.5f * (float)Math.Pow((1280.0 / distance), 0.2)), rotational, Main.rand.NextFloat(0.9f, 1.1f) * scale, null, draggingType ? 2.5f : 1));
 						}
 						k += genProj ? 1 : 0.3f + scale;
 					}
@@ -260,7 +260,7 @@ namespace SOTS.Projectiles.Pyramid
 						Vector2 distanceToOwner = Projectile.Center - OwnerPos;
 						PharaohsCurse curse = npc.ModNPC as PharaohsCurse;
 						DrawLimbs(curse.foamParticleList1, new Rectangle(0, 0, 0, 0));
-						PharaohsCurse.SpawnPassiveDust((Texture2D)ModContent.Request<Texture2D>("SOTS/NPCs/Boss/Curse/CurseHookMask"), Projectile.Center, 0.75f, curse.foamParticleList1, 0.2f, 3, 25, distanceToOwner.ToRotation() + MathHelper.ToRadians(90), draggingType ? 2.5f : 1);
+						PharaohsCurse.SpawnPassiveDust((Texture2D)ModContent.Request<Texture2D>("SOTS/NPCs/Boss/Curse/CurseHookMask"), Projectile, Projectile.Center, 0.75f, curse.foamParticleList1, 0.2f, 3, 25, distanceToOwner.ToRotation() + MathHelper.ToRadians(90), draggingType ? 2.5f : 1);
 					}
 				}
 				else

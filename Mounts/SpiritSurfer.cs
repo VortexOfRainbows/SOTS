@@ -1,12 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 using SOTS.Void;
 using SOTS.Dusts;
-using System.Collections.Generic;
-using Terraria.DataStructures;
-using Microsoft.Xna.Framework.Graphics;
 using Terraria.ID;
 
 namespace SOTS.Mounts
@@ -16,7 +12,7 @@ namespace SOTS.Mounts
 		public override void SetStaticDefaults()
 		{	
 			MountData.spawnDust = ModContent.DustType<LostSoulDust>();
-			MountData.buff = ModContent.BuffType<Buffs.Mount.SpiritSurfer>();
+			MountData.buff = ModContent.BuffType<Buffs.MountBuffs.SpiritSurfer>();
 			MountData.heightBoost = 0;
 			MountData.runSpeed = 16f;
 			MountData.dashSpeed = 16f;

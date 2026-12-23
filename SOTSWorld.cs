@@ -442,10 +442,11 @@ namespace SOTS
 			int genIndexTraps = tasks.FindIndex(genpass => genpass.Name.Equals("Traps"));
 			int genIndexSunflowers = tasks.FindIndex(genpass => genpass.Name.Equals("Sunflowers"));
 			int genIndexEnd = tasks.FindIndex(genpass => genpass.Name.Equals("Final Cleanup"));
-			int oceanTunnel = tasks.FindIndex(genpass => genpass.Name.Equals("Create Ocean Caves"));
+			string replaceOceanCaveWithGuaranteedOceanCave = "Create Ocean Caves";
+            int oceanTunnel = tasks.FindIndex(genpass => genpass.Name.Equals(replaceOceanCaveWithGuaranteedOceanCave));
 
 			tasks.RemoveAt(oceanTunnel);
-			tasks.Insert(oceanTunnel, new PassLegacy("SOTS: Ocean Caves", OceanCaveGeneration));
+			tasks.Insert(oceanTunnel, new PassLegacy(replaceOceanCaveWithGuaranteedOceanCave, OceanCaveGeneration));
 			tasks.Insert(genIndexOres, new PassLegacy("SOTS: Ores", GenSOTSOres));
 			tasks.Insert(genIndexGeodes + 1, new PassLegacy("SOTS: Geodes", GenSOTSGeodes));
 			tasks.Insert(genIndexTraps + 1, new PassLegacy("SOTS: Structures", delegate (GenerationProgress progress, GameConfiguration configuration)
@@ -1567,26 +1568,21 @@ namespace SOTS
 			if (!frozen)
 			{
 				SOTSWorld.Update();
-				PlayerCount = 0;
-				if (Main.netMode != NetmodeID.SinglePlayer) //updating this on Dedicated Server just in case I accidentally forgot to make dust not spawn in multiplayer somewhere
-				{
-					for (int i = 0; i < Main.player.Length; i++)
-					{
-						Player player = Main.player[i];
-						if (player.active)
-						{
-							PlayerCount++;
-							SOTSPlayer.ModPlayer(player).FoamStuff();
-						}
-					}
-				}
-				else
-				{
-					PlayerCount = 1;
-					SOTSPlayer.ModPlayer(Main.LocalPlayer).FoamStuff();
-				}
-			}
-			if(Main.netMode != NetmodeID.MultiplayerClient)
+				CurseHelper.FoamParticleUpdate();
+                //PlayerCount = 0;
+                //if (Main.netMode != NetmodeID.SinglePlayer) //updating this on Dedicated Server just in case I accidentally forgot to make dust not spawn in multiplayer somewhere
+                //{
+                //	for (int i = 0; i < Main.player.Length; i++)
+                //	{
+                //		Player player = Main.player[i];
+                //		if (player.active)
+                //			PlayerCount++;
+                //	}
+                //}
+                //else
+                //	PlayerCount = 1;
+            }
+            if (Main.netMode != NetmodeID.MultiplayerClient)
 				if(!NPC.AnyNPCs(ModContent.NPCType<Archaeologist>()))
 				{
 					NPC npc = NPC.NewNPCDirect(new EntitySource_SpawnNPC(""), 3200, 3200, ModContent.NPCType<Archaeologist>());

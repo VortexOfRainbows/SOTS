@@ -3,18 +3,11 @@ using Terraria;
 using Terraria.ModLoader;
 using Terraria.ID;
 using SOTS.NPCs.Boss.Curse;
-using System.Collections.Generic;
-using Microsoft.Xna.Framework.Graphics;
-using SOTS.Items.Pyramid;
 
 namespace SOTS.Projectiles.Pyramid
 {    
     public class GasBlast : ModProjectile 
     {	          
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Gas Blast");
-		}
         public override void SetDefaults()
         {
 			Projectile.width = 12;
@@ -41,33 +34,6 @@ namespace SOTS.Projectiles.Pyramid
         {
 			int width = (int)(20f * Projectile.scale);
 			hitbox = new Rectangle((int)Projectile.Center.X - width / 2, (int)Projectile.Center.Y - width / 2, width, width);
-		}
-		public List<CurseFoam> foamParticleList1 = new List<CurseFoam>();
-		public void catalogueParticles()
-		{
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				CurseFoam particle = foamParticleList1[i];
-				particle.Update();
-				if (!particle.active)
-				{
-					particle = null;
-					foamParticleList1.RemoveAt(i);
-					i--;
-				}
-				else
-				{
-					particle.Update();
-					if (!particle.active)
-					{
-						particle = null;
-						foamParticleList1.RemoveAt(i);
-						i--;
-					}
-					else if (!particle.noMovement)
-						particle.position += Projectile.velocity * 0.925f;
-				}
-			}
 		}
 		bool runOnce = true;
 		float Direction1 = 0;
@@ -109,40 +75,23 @@ namespace SOTS.Projectiles.Pyramid
         public override void OnKill(int timeLeft)
 		{
 			if(Main.netMode != NetmodeID.Server)
-			{
-				Player player = Main.player[Projectile.owner];
-				if (player.active)
-				{
-					SOTSPlayer modPlayer = SOTSPlayer.ModPlayer(player);
-					for (int j = 0; j < 24; j++)
-					{
-						Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(0.75f, 2f)).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f))) + Projectile.velocity * 0.5f;
-						modPlayer.foamParticleList1.Add(new CurseFoam(Projectile.Center, rotational, 1.15f, true));
-					}
-					for (int j = 0; j < foamParticleList1.Count; j++)
-					{
-						foamParticleList1[j].noMovement = true;
-						modPlayer.foamParticleList1.Add(foamParticleList1[j]);
-					}
-				}
-			}
-			foamParticleList1 = null;
+            {
+                for (int j = 0; j < 24; j++)
+                {
+                    Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(0.75f, 2f)).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f))) + Projectile.velocity * 0.5f;
+                    CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center, rotational, 1.15f, null));
+                }
+            }
 			//Terraria.Audio.SoundEngine.PlaySound(SoundID.Item, (int)Projectile.Center.X, (int)Projectile.Center.Y, 62, 0.9f, 0.45f);
 		}
         public override void AI()
 		{
 			if (Main.netMode != NetmodeID.Server)
-			{
-				if (foamParticleList1 != null)
-				{
-					PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile.Center, 1.0f * Projectile.scale, foamParticleList1, 0.12f, 4, 27, Projectile.velocity.ToRotation() + MathHelper.ToRadians(90));
-					for (float i = 0; i < 1; i += 0.2f)
-					{
-						foamParticleList1.Add(new CurseFoam(Projectile.Center - Projectile.velocity * i, new Vector2(Main.rand.NextFloat(-0.15f, 0.15f), Main.rand.NextFloat(-0.15f, 0.15f)), 0.45f, true));
-					}
-					catalogueParticles();
-				}
-			}
+            {
+                PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile, Projectile.Center, 1.0f * Projectile.scale, CurseHelper.UniversalPlayerFoamList, 0.12f, 4, 27, Projectile.velocity.ToRotation() + MathHelper.ToRadians(90));
+                for (float i = 0; i < 1; i += 0.2f)
+                    CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center - Projectile.velocity * i, new Vector2(Main.rand.NextFloat(-0.15f, 0.15f), Main.rand.NextFloat(-0.15f, 0.15f)), 0.45f, null));
+            }
 			Projectile.scale *= 0.995f; 
 		}
 	}

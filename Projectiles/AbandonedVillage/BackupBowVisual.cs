@@ -115,7 +115,7 @@ namespace SOTS.Projectiles.AbandonedVillage
 					offset.X *= Projectile.spriteDirection;
 					position = offset.RotatedBy(rotation);
 					Vector2 velocity = offset.SafeNormalize(Vector2.Zero).RotatedBy(rotation) * 0.4f;
-					particleList.Add(new CurseFoam(position, velocity, 1.7f, true));
+					particleList.Add(new CurseFoam(position, velocity, 1.7f, null));
 				}
 			}
 		}

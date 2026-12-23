@@ -11,7 +11,6 @@ using SOTS.Projectiles.Planetarium;
 using SOTS.Void;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameInput;
@@ -26,7 +25,6 @@ using SOTS.Items.Celestial;
 using SOTS.Projectiles.Inferno;
 using SOTS.Projectiles.Nature;
 using SOTS.Items.Crushers;
-using SOTS.Dusts;
 using SOTS.Projectiles.Evil;
 using SOTS.Projectiles;
 using SOTS.Projectiles.Tide;
@@ -450,55 +448,7 @@ namespace SOTS
 			}
 		}
 		public int bladeAlpha = 0;
-		int foamParticleCounter = 0;
-		public List<CurseFoam> foamParticleList1 = new List<CurseFoam>();
-		public void FoamStuff()
-		{
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				CurseFoam particle = foamParticleList1[i];
-				particle.Update();
-				if (!particle.active)
-				{
-					particle = null;
-					foamParticleList1.RemoveAt(i);
-					i--;
-				}
-				else
-				{
-					particle.Update();
-					if (!particle.active)
-					{
-						particle = null;
-						foamParticleList1.RemoveAt(i);
-						i--;
-					}
-					else if (!particle.noMovement)
-						particle.position += Player.velocity * 0.85f;
-				}
-			}
-			foamParticleCounter++;
-			if (foamParticleCounter >= 1200)
-			{
-				foamParticleCounter = 0;
-				ResetFoamLists();
-			}
-		}
-		public void ResetFoamLists()
-		{
-			List<CurseFoam> temp = new List<CurseFoam>();
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				if (foamParticleList1[i].active && foamParticleList1[i] != null)
-					temp.Add(foamParticleList1[i]);
-			}
-			foamParticleList1 = new List<CurseFoam>();
-			for (int i = 0; i < temp.Count; i++)
-			{
-				foamParticleList1.Add(temp[i]);
-			}
-		}
-		public override void ProcessTriggers(TriggersSet triggersSet)
+        public override void ProcessTriggers(TriggersSet triggersSet)
 		{
 			bool canBlink = !Player.mount.Active && !(Player.grappling[0] >= 0) && !Player.frozen && !Player.CCed && !Player.dead;
 			if (SOTS.BlinkHotKey.JustPressed)

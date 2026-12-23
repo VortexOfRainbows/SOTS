@@ -271,7 +271,7 @@ namespace SOTS
             }
         }
         private float TransfromPercent => ConduitTransformTimer / 150f;
-        private float PrevConduitTransformTimer = -30;
+        //private float PrevConduitTransformTimer = -30;
         private float ConduitTransformTimer = -30;
         private int ConduitTransformType = -1;
         private int ConduitX = -1;

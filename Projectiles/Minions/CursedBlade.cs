@@ -147,6 +147,8 @@ namespace SOTS.Projectiles.Minions
 		private int counter = 0;
 		public void DoDusts()
 		{
+			if (Main.netMode == NetmodeID.Server)
+				return;
 			float dustMult = (Projectile.ai[0] / (attackTimerMax - 30));
 			if (dustMult > 1)
 				dustMult = 1;
@@ -166,13 +168,13 @@ namespace SOTS.Projectiles.Minions
 								{
 									scaleMult *= 0.8f;
 									Vector2 away = new Vector2(10, (10 + i * 1.0f) * 0.4f * j).RotatedBy(Projectile.rotation);
-									foamParticleList1.Add(new CurseFoam(Projectile.Center + away, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + away * 0.1f, (0.65f + Main.rand.NextFloat(-0.1f, 0.1f)) * scaleMult, false));
+									CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center + away, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + away * 0.1f, (0.65f + Main.rand.NextFloat(-0.1f, 0.1f)) * scaleMult, Projectile));
 								}
 							}
 							else
 							{
 								Vector2 away = new Vector2(10 + i * 1.0f, 0).RotatedBy(Projectile.rotation);
-								foamParticleList1.Add(new CurseFoam(Projectile.Center + away, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + away * 0.1f, (0.65f + Main.rand.NextFloat(-0.1f, 0.1f)) * scaleMult, false));
+                                CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center + away, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + away * 0.1f, (0.65f + Main.rand.NextFloat(-0.1f, 0.1f)) * scaleMult, Projectile));
 							}
 						}
 					}
@@ -312,34 +314,6 @@ namespace SOTS.Projectiles.Minions
 				counter++;
 				if(counter % 30 == 0)
 					Projectile.netUpdate = true;
-			}
-			catalogueParticles();
-		}
-		public List<CurseFoam> foamParticleList1 = new List<CurseFoam>();
-		public void catalogueParticles()
-		{
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				CurseFoam particle = foamParticleList1[i];
-				particle.Update();
-				if (!particle.active)
-				{
-					particle = null;
-					foamParticleList1.RemoveAt(i);
-					i--;
-				}
-				else
-				{
-					particle.Update();
-					if (!particle.active)
-					{
-						particle = null;
-						foamParticleList1.RemoveAt(i);
-						i--;
-					}
-					else if (!particle.noMovement)
-						particle.position += Projectile.velocity * 0.975f;
-				}
 			}
 		}
     }

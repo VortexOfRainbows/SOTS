@@ -1,7 +1,7 @@
 using Terraria;
 using Terraria.ModLoader;
  
-namespace SOTS.Buffs.Mount
+namespace SOTS.Buffs.MountBuffs
 {
     public class SpiritSurfer : ModBuff
     {	

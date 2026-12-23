@@ -9,7 +9,7 @@ namespace SOTS.Mounts
 		public override void SetStaticDefaults()
 		{
 			MountData.spawnDust = DustID.GoldCoin;
-			MountData.buff = ModContent.BuffType<Buffs.Mount.UnholyGrailBuff>();
+			MountData.buff = ModContent.BuffType<Buffs.MountBuffs.UnholyGrailBuff>();
 			MountData.heightBoost = 0;
 			MountData.runSpeed = 2f;
 			MountData.dashSpeed = 2f;

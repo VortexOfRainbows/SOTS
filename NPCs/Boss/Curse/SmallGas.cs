@@ -68,7 +68,7 @@ namespace SOTS.NPCs.Boss.Curse
 						foamParticleList1.RemoveAt(i);
 						i--;
 					}
-					else if (!particle.noMovement)
+					else if (!particle.HasNoMovementOwner)
 						particle.position += NPC.velocity * 0.925f;
 				}
 			}
@@ -89,11 +89,11 @@ namespace SOTS.NPCs.Boss.Curse
 							for (int j = 0; j < 40; j++)
 							{
 								Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(1.05f, 3.5f)).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f)));
-								curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.55f, true));
+								curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.55f, null));
 							}
 						}
-						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Npc[NPC.type].Value, NPC.Center, 1.0f * NPC.scale, foamParticleList1, 1, 0, 40, NPC.rotation);
-						PharaohsCurse.SpawnPassiveDust((Texture2D)Request<Texture2D>("SOTS/NPCs/Boss/Curse/SmallGasFill"), NPC.Center + new Vector2(0, 10), 1.0f * NPC.scale, foamParticleList1, 1, 0, 100, NPC.rotation);
+						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Npc[NPC.type].Value, NPC, NPC.Center, 1.0f * NPC.scale, foamParticleList1, 1, 0, 40, NPC.rotation);
+						PharaohsCurse.SpawnPassiveDust((Texture2D)Request<Texture2D>("SOTS/NPCs/Boss/Curse/SmallGasFill"), NPC, NPC.Center + new Vector2(0, 10), 1.0f * NPC.scale, foamParticleList1, 1, 0, 100, NPC.rotation);
 					}
 				}
 				else
@@ -138,7 +138,7 @@ namespace SOTS.NPCs.Boss.Curse
 						{
 							float scale = Main.rand.NextFloat(0.5f, 1.5f);
 							Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(2.75f, 8.5f) / scale).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f)));
-							curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.75f * scale, true));
+							curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.75f * scale, null));
 						}
 					}
 				}
@@ -228,7 +228,7 @@ namespace SOTS.NPCs.Boss.Curse
 					for (int j = 0; j < 40; j++)
 					{
 						Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(1.05f, 3.5f)).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f)));
-						curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.55f, true));
+						curse.foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.55f, null));
 					}
 				}
 			}

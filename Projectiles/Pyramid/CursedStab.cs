@@ -110,20 +110,17 @@ namespace SOTS.Projectiles.Pyramid
 				counter++;
 				float currentDegrees = Projectile.ai[0] * 3f;
 				Projectile.friendly = true;
-				if (modPlayer.foamParticleList1 != null)
-				{
-					int direction = ((Projectile.whoAmI + counter) % 2 * 2 - 1);
-					Vector2 circular = new Vector2(0, (int)Math.Sqrt(target.width * target.height) * 0.36f + 56).RotatedBy(MathHelper.ToRadians(currentDegrees * direction + Main.rand.NextFloat(-25f, 25f)));
-					Vector2 spawnLoc = circular + Projectile.Center + target.velocity * 0.5f;
-					Vector2 velocity = -circular * 0.21f + target.velocity * 0.1f;
-					for (float i = 0; i < 1; i += 0.02f)
-					{
-						float sin = (float)Math.Sin(i * MathHelper.Pi);
-						float scaleMult = 0.5f + 0.8f * sin;
-						modPlayer.foamParticleList1.Add(new CurseFoam(spawnLoc + velocity * 0.1f * i, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + velocity * i, 0.75f * scaleMult, true));
-					}
-				}
-				SOTSUtils.PlaySound(SoundID.Item71, (int)Projectile.Center.X, (int)Projectile.Center.Y, 0.7f, 1.1f);
+                int direction = ((Projectile.whoAmI + counter) % 2 * 2 - 1);
+                Vector2 circular = new Vector2(0, (int)Math.Sqrt(target.width * target.height) * 0.36f + 56).RotatedBy(MathHelper.ToRadians(currentDegrees * direction + Main.rand.NextFloat(-25f, 25f)));
+                Vector2 spawnLoc = circular + Projectile.Center + target.velocity * 0.5f;
+                Vector2 velocity = -circular * 0.21f + target.velocity * 0.1f;
+                for (float i = 0; i < 1; i += 0.02f)
+                {
+                    float sin = (float)Math.Sin(i * MathHelper.Pi);
+                    float scaleMult = 0.5f + 0.8f * sin;
+                    CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(spawnLoc + velocity * 0.1f * i, new Vector2(Main.rand.NextFloat(-0.1f, 0.1f), Main.rand.NextFloat(-0.1f, 0.1f)) + velocity * i, 0.75f * scaleMult, null));
+                }
+                SOTSUtils.PlaySound(SoundID.Item71, (int)Projectile.Center.X, (int)Projectile.Center.Y, 0.7f, 1.1f);
 			}
 			else
             {
@@ -136,23 +133,21 @@ namespace SOTS.Projectiles.Pyramid
 			return base.PreAI();
         }
         public override void OnKill(int timeLeft)
-		{
-			Player player = Main.player[Projectile.owner];
-			if(player.active)
+        {
+			if (Main.netMode != NetmodeID.Server)
 			{
-				SOTSPlayer modPlayer = SOTSPlayer.ModPlayer(player);
-				for(int i = 0; i < 3; i++)
+				for (int i = 0; i < 3; i++)
 				{
 					float mult2 = 1 - i * 0.1f;
 					for (int j = 0; j < 30; j++)
 					{
 						float mult = Main.rand.NextFloat(0.877f, 1.33f) * mult2;
 						Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(3.5f, 12f) * mult).RotatedBy(MathHelper.ToRadians(j * 12f)) + Projectile.velocity * 0.5f;
-						modPlayer.foamParticleList1.Add(new CurseFoam(Projectile.Center, rotational, 1.25f / mult, true));
+						CurseHelper.UniversalPlayerFoamList.Add(new CurseFoam(Projectile.Center, rotational, 1.25f / mult, null));
 					}
 				}
 			}
-			SOTSUtils.PlaySound(SoundID.Item62, (int)Projectile.Center.X, (int)Projectile.Center.Y, 0.9f, 0.4f);
+            SOTSUtils.PlaySound(SoundID.Item62, (int)Projectile.Center.X, (int)Projectile.Center.Y, 0.9f, 0.4f);
 		}
 	}
 }
