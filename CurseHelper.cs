@@ -22,9 +22,7 @@ namespace SOTS
                 particle.Update(); //First update counter!
                 if (!particle.active)
                 {
-                    int lastIndex = UniversalPlayerFoamList.Count - 1;
-                    UniversalPlayerFoamList[i] = UniversalPlayerFoamList[lastIndex];
-                    UniversalPlayerFoamList.RemoveAt(lastIndex);
+                    UniversalPlayerFoamList.RemoveBySwap(i);
                 }
                 else
                 { 
@@ -34,13 +32,11 @@ namespace SOTS
                     particle.Update();
                     if (!particle.active)
                     {
-                        int lastIndex = UniversalPlayerFoamList.Count - 1;
-                        UniversalPlayerFoamList[i] = UniversalPlayerFoamList[lastIndex];
-                        UniversalPlayerFoamList.RemoveAt(lastIndex);
+                        UniversalPlayerFoamList.RemoveBySwap(i);
                     }
                     else if (!particle.HasNoMovementOwner)
                     {
-                        if (particle.ParticleMovementOwner is Projectile p)
+                        if (particle.MovementOwner is Projectile p)
                         {
 							if(p.active)
                             {
@@ -54,12 +50,12 @@ namespace SOTS
                                     particle.position += particle.velocity * 0.975f;
                                 }
                                 else
-                                    particle.position += particle.ParticleMovementOwner.velocity * 0.85f;
+                                    particle.position += particle.MovementOwner.velocity * 0.85f;
                             }
                         }
                         else
                         {
-                            particle.position += particle.ParticleMovementOwner.velocity * 0.85f;
+                            particle.position += particle.MovementOwner.velocity * 0.85f;
                         }
                     }
                 }

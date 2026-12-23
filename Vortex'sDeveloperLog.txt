@@ -75,11 +75,17 @@ Daily Log:
 
 12/22/26
 1. Fixed bug with AA and Fargos causing worldgen to crash
-2. Optimizations to player-owned Curse Particles:
+2. Optimizations to player-owned Curse Particles (huge overhead optimization):
 	1. Curse particles are no longer owned by individual players and are now in a universal list (in multiplayer worlds, it will no longer repeat updates and drawing steps for all players)
 	2. Curse particles lists are no longer stored on independent projectiles, meaning projectiles are no longer searched for drawing (this removes over 1000 extraneous drawing steps, even more in multiplayer when combined with the previous change)
 	3. Some other random overhead steps that were expensive in multiplayer removed
 	4. I tested this in multiplayer, so it should work!
+	5. Curse particle list is now generally better managed when removing particles, which should make it faster
+3. Regarding Pharaoh's Curse and its Particles
+	1. Optimized out some unnecessary queries of the global projectile list
+	2. Curse particles lists are no longer stored on independent projectiles, meaning projectiles are no longer searched for drawing particles (though the steps are still included for drawing telegraphs and such).
+	3. Generally the boss should be slightly more optimized but improvement should be nothing crazy (the player-owned curse projectile changes should be more impactful)
+	4. Tested in multiplayer (should work)
 
 --- Hotfix 0.25.1.9 ---
 

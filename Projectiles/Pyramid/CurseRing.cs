@@ -8,10 +8,6 @@ namespace SOTS.Projectiles.Pyramid
 {    
     public class CurseRing : ModProjectile 
     {	          
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Curse");
-		}
         public override void SetDefaults()
         {
 			Projectile.height = 36;
@@ -47,7 +43,7 @@ namespace SOTS.Projectiles.Pyramid
 						Vector2 OwnerPos = npc.Center;
 						Vector2 distanceToOwner = Projectile.Center - OwnerPos;
 						PharaohsCurse curse = npc.ModNPC as PharaohsCurse;
-						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile, Projectile.Center, 1.05f * Projectile.scale, curse.foamParticleList1, 0.2f, 3, 36, distanceToOwner.ToRotation() + MathHelper.ToRadians(90));
+						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile, Projectile.Center, 1.05f * Projectile.scale, curse.DoubleUpdateParticles, 0.2f, 3, 36, distanceToOwner.ToRotation() + MathHelper.ToRadians(90));
 					}
 				}
 				else

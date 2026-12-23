@@ -167,11 +167,8 @@ namespace SOTS.NPCs.Boss.Curse
 			int SmallGasType = ModContent.NPCType<SmallGas>();
             if (!runOnce)
             {
-				//DrawLimbs(spriteBatch, false, -1);
 				if(!enteredSecondPhase)
-					DrawFoam(foamParticleList4, screenPos, 3);
-				List<int> slots = [];
-				List<int> npcSlots = [];
+					DrawFoam(GravityParticles, screenPos, 3);
 				for (int i = 0; i < Main.projectile.Length; i++)
 				{
 					Projectile proj = Main.projectile[i];
@@ -181,7 +178,6 @@ namespace SOTS.NPCs.Boss.Curse
                         {
                             CurseWave ring = proj.ModProjectile as CurseWave;
                             ring.DrawTelegraph(spriteBatch, drawColor);
-                            slots.Add(i);
                         }
                         else if (proj.type == ShadeSpearType)
                         {
@@ -191,56 +187,10 @@ namespace SOTS.NPCs.Boss.Curse
                         }
                     }
 				}
-				for(int i = 0; i < Main.npc.Length; i++)
+                if (shadeAlpha != 0f)
 				{
-					NPC npc2 = Main.npc[i];
-					if (npc2.type == SmallGasType && npc2.active && npc2.ai[0] == NPC.whoAmI)
-						npcSlots.Add(i);
-				}
-				int endPoint = 0;
-				if((enteredSecondPhase && AI1 >= 200) || SOTS.Config.lowFidelityMode)
-                {
-					endPoint = 1;
-                }
-				for (int j = 2; j >= endPoint; j--)
-				{
-					for (int i = 0; i < slots.Count; i++)
-					{
-						Projectile proj = Main.projectile[slots[i]];
-						if(proj.ai[0] == NPC.whoAmI && proj.active)
-                        {
-                            if (proj.type == CurseWaveType)
-                            {
-                                CurseWave ring = proj.ModProjectile as CurseWave;
-                                List<CurseFoam> list = ring.foamParticleList1;
-                                DrawFoam(list, screenPos, 2, j, (byte)fadeIn);
-                            }
-                            else if (j <= 1 && proj.type == ShadeSpearType)
-                            {
-                                ShadeSpear spear = proj.ModProjectile as ShadeSpear;
-                                spear.TruePreDraw(spriteBatch, j);
-                            }
-                        }
-					}
-					for(int i = 0; i < npcSlots.Count; i++)
-					{
-						NPC npc2 = Main.npc[npcSlots[i]];
-						if (npc2.type == SmallGasType && npc2.active && npc2.ai[0] == NPC.whoAmI)
-						{
-							SmallGas gas = npc2.ModNPC as SmallGas;
-							List<CurseFoam> list = gas.foamParticleList1;
-							DrawFoam(list, screenPos, 2, j, (byte)fadeIn);
-							if(j == 1)
-                            {
-								DrawEye(spriteBatch, screenPos, npc2.Center, false);
-                            }
-						}
-					}
-				}
-				if(shadeAlpha != 0f)
-				{
-					DrawFoam(foamParticleList1, screenPos, 2, -1, (byte)fadeIn);
-					DrawFoam(foamParticleList2, screenPos, 1);
+					DrawFoam(DoubleUpdateParticles, screenPos, 2, -1, (byte)fadeIn);
+					DrawFoam(Velocity90Particles, screenPos, 1);
 				}
 			}
 			Vector2 drawPos3 = NPC.Center - screenPos;
@@ -253,20 +203,25 @@ namespace SOTS.NPCs.Boss.Curse
 			else
 			{
 				DrawEye(spriteBatch, screenPos, NPC.Center, true);
-			}
+                for (int i = 0; i < Main.npc.Length; i++)
+                {
+                    NPC npc2 = Main.npc[i];
+                    if (npc2.type == SmallGasType && npc2.active && npc2.ai[0] == NPC.whoAmI)
+                        DrawEye(spriteBatch, screenPos, npc2.Center, false);
+                }
+            }
 			if (!runOnce)
 			{
 				for (int j = 1; j >= 0; j--) //This order of the for loops is less performant, but deliberate in order to draw correctly
-					for (int i = 0; i < shadeSpearSlots.Count; i++)
-					{
-						Projectile proj = Main.projectile[shadeSpearSlots[i]];
-						if (j <= 1 && proj.type == ShadeSpearType && proj.active && proj.ai[0] == NPC.whoAmI)
-						{
-							ShadeSpear spear = proj.ModProjectile as ShadeSpear;
-							spear.TruePreDraw(spriteBatch, j);
-						}
-					}
-				DrawFoam(foamParticleList3, screenPos, 0);
+				{
+                    for (int i = 0; i < shadeSpearSlots.Count; i++)
+                    {
+                        Projectile proj = Main.projectile[shadeSpearSlots[i]];
+                        if (j <= 1 && proj.type == ShadeSpearType && proj.ModProjectile is ShadeSpear spear && proj.active && proj.ai[0] == NPC.whoAmI)
+                            spear.TruePreDraw(spriteBatch, j);
+                    }
+                }
+				DrawFoam(FullVelocityParticles, screenPos, 0);
 			}
 		}
 		public Vector2 EyeDirection;
@@ -440,10 +395,10 @@ namespace SOTS.NPCs.Boss.Curse
 			}
 		}
 		bool runOnce = true;
-		public List<CurseFoam> foamParticleList1 = [];
-		public List<CurseFoam> foamParticleList2 = [];
-		public List<CurseFoam> foamParticleList3 = [];
-		public List<CurseFoam> foamParticleList4 = [];
+		public List<CurseFoam> DoubleUpdateParticles = [];
+		public List<CurseFoam> Velocity90Particles = [];
+		public List<CurseFoam> FullVelocityParticles = [];
+		public List<CurseFoam> GravityParticles = [];
         float startParticles = 1;
 		int playerPosCounter = 0;
 		bool playerValidPosition = true;
@@ -505,17 +460,17 @@ namespace SOTS.NPCs.Boss.Curse
 				}
 				if (startParticles != 0.0f)
 				{
-					SpawnPassiveDust(texture, NPC, NPC.Center + new Vector2(0, smaller? 0 : 10), (smaller ? 1.0f : 0.9f) * startParticles, foamParticleList1, 1, 0, smaller ? 40 : 60, NPC.rotation);
-					SpawnPassiveDust(textureFill, NPC, NPC.Center + new Vector2(0, smaller ? 0 : 10), (smaller ? 1.0f : 0.9f) * startParticles, foamParticleList1, 1, 0, smaller ? 100 : 240, NPC.rotation);
+					SpawnPassiveDust(texture, NPC, NPC.Center + new Vector2(0, smaller? 0 : 10), (smaller ? 1.0f : 0.9f) * startParticles, DoubleUpdateParticles, 1, 0, smaller ? 40 : 60, NPC.rotation);
+					SpawnPassiveDust(textureFill, NPC, NPC.Center + new Vector2(0, smaller ? 0 : 10), (smaller ? 1.0f : 0.9f) * startParticles, DoubleUpdateParticles, 1, 0, smaller ? 100 : 240, NPC.rotation);
 					if(!enteredSecondPhase)
-						SpawnPassiveDust(ModContent.Request<Texture2D>("SOTS/NPCs/Boss/Curse/FartGasBorder").Value, NPC, NPC.Center + new Vector2(0, 10), 1.2f * startParticles, foamParticleList4, 0.2f, 2, 4200, NPC.rotation);
+						SpawnPassiveDust(ModContent.Request<Texture2D>("SOTS/NPCs/Boss/Curse/FartGasBorder").Value, NPC, NPC.Center + new Vector2(0, 10), 1.2f * startParticles, GravityParticles, 0.2f, 2, 4200, NPC.rotation);
 				}
 				int alphaCounter = enteredSecondPhase ? (int)(255 * AI2 / 90f) : NPC.alpha;
 				if(!enteredSecondPhase || (AI1 < 1 && AI2 < 90))
 				{
 					texture = ModContent.Request<Texture2D>("SOTS/NPCs/Boss/Curse/PharaohsCurseOutline").Value;
-					SpawnPassiveDust(texture, NPC, NPC.Center, 1.0f, foamParticleList2, 0.1f, 1, (int)(30 * (1f + Math.Pow(alphaCounter, 0.5f))), NPC.rotation);
-					SpawnPassiveDust(texture, NPC, NPC.Center, 1.0f, foamParticleList3, 0.125f, 1, (int)(60 * (1f + Math.Pow(alphaCounter, 0.5f))), NPC.rotation);
+					SpawnPassiveDust(texture, NPC, NPC.Center, 1.0f, Velocity90Particles, 0.1f, 1, (int)(30 * (1f + Math.Pow(alphaCounter, 0.5f))), NPC.rotation);
+					SpawnPassiveDust(texture, NPC, NPC.Center, 1.0f, FullVelocityParticles, 0.125f, 1, (int)(60 * (1f + Math.Pow(alphaCounter, 0.5f))), NPC.rotation);
 				}
 			}
 			CatalogueDustPositions();
@@ -532,110 +487,74 @@ namespace SOTS.NPCs.Boss.Curse
 			}
 			return inRange;
 		}
-		public void ResetLists()
-		{	
-			List<CurseFoam> temp = [];
-			for(int i = 0; i < foamParticleList1.Count; i++)
-            {
-				if(foamParticleList1[i].active && foamParticleList1[i] != null)
-					temp.Add(foamParticleList1[i]);
-			}
-			foamParticleList1 = [];
-            for (int i = 0; i < temp.Count; i++)
-			{
-				foamParticleList1.Add(temp[i]);
-			}
-
-			temp = [];
-            for (int i = 0; i < foamParticleList2.Count; i++)
-			{
-				if (foamParticleList2[i].active && foamParticleList2[i] != null)
-					temp.Add(foamParticleList2[i]);
-			}
-			foamParticleList2 = [];
-            for (int i = 0; i < temp.Count; i++)
-			{
-				foamParticleList2.Add(temp[i]);
-			}
-
-			temp = [];
-            for (int i = 0; i < foamParticleList3.Count; i++)
-			{
-				if (foamParticleList3[i].active && foamParticleList3[i] != null)
-					temp.Add(foamParticleList3[i]);
-			}
-			foamParticleList3 = [];
-            for (int i = 0; i < temp.Count; i++)
-			{
-				foamParticleList3.Add(temp[i]);
-			}
-
-			temp = [];
-            for (int i = 0; i < foamParticleList4.Count; i++)
-			{
-				if (foamParticleList4[i].active && foamParticleList4[i] != null)
-					temp.Add(foamParticleList4[i]);
-			}
-			foamParticleList4 = [];
-            for (int i = 0; i < temp.Count; i++)
-			{
-				foamParticleList4.Add(temp[i]);
-			}
-		}
 		public void CatalogueDustPositions()
 		{
-			int largest = Math.Max(Math.Max(foamParticleList1.Count, foamParticleList2.Count), Math.Max(foamParticleList3.Count, foamParticleList4.Count));
+			int largest = Math.Max(Math.Max(DoubleUpdateParticles.Count, Velocity90Particles.Count), Math.Max(FullVelocityParticles.Count, GravityParticles.Count));
 			for (int i = largest; i >= 0; i--)
             {
-				if (i < foamParticleList1.Count)
+				if (i < DoubleUpdateParticles.Count)
 				{
-					CurseFoam particle = foamParticleList1[i];
+					CurseFoam particle = DoubleUpdateParticles[i];
 					particle.Update();
 					if (!particle.active)
-					{
-						foamParticleList1.RemoveBySwap(i);
-					}
+						DoubleUpdateParticles.RemoveBySwap(i);
 					else
 					{
 						particle.Update();
 						if (!particle.active)
-						{
-							foamParticleList1.RemoveBySwap(i);
-						}
+							DoubleUpdateParticles.RemoveBySwap(i);
 						else if (!particle.HasNoMovementOwner)
-							particle.position += NPC.velocity * 0.825f;
-					}
+						{
+                            if (particle.MovementOwner is Projectile p)
+                            {
+                                if (p.active)
+                                {
+                                    if (p.ModProjectile is CurseWave)
+                                        particle.position += p.velocity * 0.925f;
+                                    else
+                                        particle.position += p.velocity * 0.825f;
+                                }
+                            }
+							else if(particle.MovementOwner is NPC n)
+							{
+								if(n.active && n.ModNPC is SmallGas)
+                                {
+									particle.position += particle.MovementOwner.velocity * 0.925f;
+                                }
+                                else
+                                    particle.position += particle.MovementOwner.velocity * 0.825f;
+                            }
+							else
+								particle.position += particle.MovementOwner.velocity * 0.825f;
+                        }
+                    }
 				}
-				if(i < foamParticleList2.Count)
+				if(i < Velocity90Particles.Count)
                 {
-                    CurseFoam particle = foamParticleList2[i];
+                    CurseFoam particle = Velocity90Particles[i];
                     particle.Update();
                     if (!particle.active)
                     {
-                        foamParticleList2.RemoveBySwap(i);
+                        Velocity90Particles.RemoveBySwap(i);
                     }
                     else if (!particle.HasNoMovementOwner)
-                        particle.position += NPC.velocity * 0.9f;
+                        particle.position += particle.MovementOwner.velocity * 0.9f;
                 }
-				if (i < foamParticleList3.Count)
+				if (i < FullVelocityParticles.Count)
                 {
-                    CurseFoam particle = foamParticleList3[i];
+                    CurseFoam particle = FullVelocityParticles[i];
                     particle.Update();
                     if (!particle.active)
-                    {
-                        foamParticleList3.RemoveBySwap(i);
-                    }
+                        FullVelocityParticles.RemoveBySwap(i);
                     else if (!particle.HasNoMovementOwner)
-                        particle.position += NPC.velocity;
+                        particle.position += particle.MovementOwner.velocity;
                 }
-                if (i < foamParticleList4.Count)
+                if (i < GravityParticles.Count)
                 {
-                    CurseFoam particle = foamParticleList4[i];
+                    CurseFoam particle = GravityParticles[i];
                     particle.Update();
                     if (!particle.active)
-                    {
-                        foamParticleList4.RemoveBySwap(i);
-                    }
+                        GravityParticles.RemoveBySwap(i);
                     else 
 						particle.velocity.Y += 0.11f;
                 }
@@ -670,7 +589,6 @@ namespace SOTS.NPCs.Boss.Curse
 		public Vector2 CenterPosition;
 		float dustAcceleration = 0f;
 		int direction = 1;
-		int resetListTimer = 0;
 		public bool enteredSecondPhase = false;
 		bool smaller = false;
 		public void BurstRings(int style = 0)
@@ -710,17 +628,11 @@ namespace SOTS.NPCs.Boss.Curse
 			{
 				float scale = Main.rand.NextFloat(0.5f, 1.5f);
 				Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(2.75f, 8.5f) / scale).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f)));
-				foamParticleList1.Add(new CurseFoam(NPC.Center, rotational, 1.75f * scale, null));
+				DoubleUpdateParticles.Add(new CurseFoam(NPC.Center, rotational, 1.75f * scale, null));
 			}
 		}
 		public override void AI()
 		{
-			resetListTimer--;
-			if (resetListTimer < 0)
-			{
-				resetListTimer = 1800;
-				ResetLists();
-			}
 			Player player = Main.player[NPC.target];
 			if(enteredSecondPhase && AI1 < 1 && !NPC.dontTakeDamage)
             {
@@ -1386,8 +1298,8 @@ namespace SOTS.NPCs.Boss.Curse
 		public Vector2 velocity;
 		public float mult;
 		public int dustColorVariation = 0;
-		public bool HasNoMovementOwner => ParticleMovementOwner == null;
-		public Entity ParticleMovementOwner;
+		public bool HasNoMovementOwner => MovementOwner == null;
+		public Entity MovementOwner;
 		public float rotation = 0;
 		public CurseFoam()
 		{
@@ -1402,7 +1314,7 @@ namespace SOTS.NPCs.Boss.Curse
 			this.velocity = velocity;
 			this.scale = scale;
 			mult = Main.rand.NextFloat(0.9f, 1.4f);
-			this.ParticleMovementOwner = movementOwner;
+			this.MovementOwner = movementOwner;
 			dustColorVariation = Main.rand.Next(30);
 		}
 		public CurseFoam(Vector2 position, Vector2 velocity, float scale, Entity movementOwner, float lifeTimeMult)
@@ -1411,7 +1323,7 @@ namespace SOTS.NPCs.Boss.Curse
 			this.velocity = velocity;
 			this.scale = scale;
 			mult = Main.rand.NextFloat(0.9f, 1.4f) * lifeTimeMult;
-			this.ParticleMovementOwner = movementOwner;
+			this.MovementOwner = movementOwner;
 			dustColorVariation = Main.rand.Next(30);
 		}
 		public float counter = 0;

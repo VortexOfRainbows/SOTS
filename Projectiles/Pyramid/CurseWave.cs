@@ -1,11 +1,11 @@
 using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using SOTS.NPCs.Boss.Curse;
-using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using SOTS.Items.Pyramid;
+using SOTS.NPCs.Boss.Curse;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace SOTS.Projectiles.Pyramid
 {    
@@ -33,39 +33,14 @@ namespace SOTS.Projectiles.Pyramid
 			int width = (int)(36f * Projectile.scale);
 			hitbox = new Rectangle((int)Projectile.Center.X - width / 2, (int)Projectile.Center.Y - width / 2, width, width);
 		}
-		public List<CurseFoam> foamParticleList1 = new();
-		public void CatalogueParticles()
-		{
-			for (int i = 0; i < foamParticleList1.Count; i++)
-			{
-				CurseFoam particle = foamParticleList1[i];
-				particle.Update();
-				if (!particle.active)
-				{
-					foamParticleList1.RemoveBySwap(i);
-					i--;
-				}
-				else
-				{
-					particle.Update();
-					if (!particle.active)
-					{
-						foamParticleList1.RemoveBySwap(i);
-						i--;
-					}
-					else if (!particle.HasNoMovementOwner)
-						particle.position += Projectile.velocity * 0.925f;
-				}
-			}
-		}
-		private readonly List<Vector2> trailPos = new();
+		private readonly List<Vector2> trailPos = [];
 		Vector2 originalCenter;
 		Vector2 originalVelocity;
 		bool runOnce = true;
 		bool[] ignore;
 		float Direction1 = 0;
 		float Direction2 = 0;
-		public void runPreAI(int updates = 1)
+		public void RunPreAI(int updates = 1)
 		{
 			if(runOnce)
 			{
@@ -149,11 +124,11 @@ namespace SOTS.Projectiles.Pyramid
         }
         public override bool PreAI()
         {
-			runPreAI(4);
-			runPreAI(-1);
+			RunPreAI(4);
+			RunPreAI(-1);
 			return base.PreAI();
         }
-		int counter = 0;
+		private int counter = 0;
         public override void AI()
 		{
 			counter++;
@@ -161,35 +136,30 @@ namespace SOTS.Projectiles.Pyramid
 			if (parentID >= 0)
 			{
 				NPC npc = Main.npc[parentID];
-				if (npc.active && npc.type == ModContent.NPCType<PharaohsCurse>())
+				if (npc.active && npc.type == ModContent.NPCType<PharaohsCurse>() && npc.ModNPC is PharaohsCurse curse)
 				{
 					if (Main.netMode != NetmodeID.Server)
 					{
 						if (Projectile.timeLeft == 2)
 						{
-							PharaohsCurse curse = npc.ModNPC as PharaohsCurse;
 							for (int j = 0; j < 30; j++)
 							{
 								Vector2 rotational = new Vector2(0, -Main.rand.NextFloat(1.05f, 3.5f)).RotatedBy(MathHelper.ToRadians(Main.rand.NextFloat(360f)));
-								curse.foamParticleList1.Add(new CurseFoam(Projectile.Center, rotational, 1.55f, null));
+								curse.DoubleUpdateParticles.Add(new CurseFoam(Projectile.Center, rotational, 1.55f, null));
 							}
 						}
-						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile, Projectile.Center, 1.1f * Projectile.scale, foamParticleList1, 0.2f, 4, 50, Projectile.velocity.ToRotation() + MathHelper.ToRadians(90));
-					}
+						PharaohsCurse.SpawnPassiveDust(Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value, Projectile, Projectile.Center, 1.1f * Projectile.scale, curse.DoubleUpdateParticles, 0.2f, 4, 50, Projectile.velocity.ToRotation() + MathHelper.ToRadians(90));
+                        for (float i = 0; i < 1; i += 0.34f)
+                        {
+                            curse.DoubleUpdateParticles.Add(new CurseFoam(Projectile.Center - Projectile.velocity * i, new Vector2(Main.rand.NextFloat(-0.3f, 0.3f), Main.rand.NextFloat(-0.3f, 0.3f)), 0.4f, null));
+                        }
+                    }
 				}
 				else
 				{
 					Projectile.Kill();
 				}
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                for (float i = 0; i < 1; i += 0.34f)
-                {
-                    foamParticleList1.Add(new CurseFoam(Projectile.Center - Projectile.velocity * i, new Vector2(Main.rand.NextFloat(-0.3f, 0.3f), Main.rand.NextFloat(-0.3f, 0.3f)), 0.4f, null));
-                }
-            }
-			CatalogueParticles();
 			Projectile.scale *= 0.998f; 
 		}
 	}
