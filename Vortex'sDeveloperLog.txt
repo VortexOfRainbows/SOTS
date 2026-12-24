@@ -39,11 +39,9 @@ Update Objectives:
 9. Bridgeburner flight
 10. Fix NON-EN localization:
 	1. The information shown in the lower-left corner after using the Planetary Analyzer (this should probably be reworked altogether).
-11. Tiles that repel and attract Anomaly spawns (Anomaly Interference Device)
-	1. Interference -> D.E.F.E Wormhole convert
-12. Sanctuary Lanterns (hang from ceiling very cool)
-13. Found a bug with the shattered dreams item when you have no mana and try attacking it just starts calling down the stars insanely fast
-14. Cool Idea: Destroyer summon staff
+11. Sanctuary Lanterns (hang from ceiling very cool)
+12. Found a bug with the shattered dreams item when you have no mana and try attacking it just starts calling down the stars insanely fast
+13. Cool Idea: Destroyer summon staff
 
 ---WIP List---
 N/A
@@ -72,6 +70,16 @@ N/A
 N/A
 
 Daily Log:
+
+12/23/26
+1. Merge Russian Localization Fixes PR
+2. Debuff NPC PreDraw() no longer searches the first 200 projectile slots for vine projectiles to draw to
+	1. Instead, the projectiles are added to a list when the 1000 search happens in PostAI()
+	2. That list is then iterated over in PreDraw(). 
+	3. Since the PostAI() search already checks if Projectiles are of the correct type, the complexity of the PreDraw() loop is also further simplified
+	4. A few more minor optimizations in PreDraw() for vine drawing
+	5. Tested in Multiplayer, so it should work
+	6. Overall this should remove 200+ extraneous steps per enemy; a fairly minor overhead performance improvement
 
 --- Hotfix 0.25.1.10 ---
 

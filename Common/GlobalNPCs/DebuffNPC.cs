@@ -213,13 +213,12 @@ namespace SOTS.Common.GlobalNPCs
                     canIntimidate = false;
                 if(canIntimidate)
                 {
+                    float squareDist = 2000 * 2000;
                     for (int i = 0; i < Main.player.Length; i++)
                     {
                         Player player = Main.player[i];
-                        if (player.Distance(npc.Center) <= 2000)
-                        {
+                        if (player.DistanceSQ(npc.Center) <= squareDist)
                             player.AddBuff(BuffType<IntimidatingPresence>(), 6, true);
-                        }
                     }
                 }
             }
@@ -356,20 +355,18 @@ namespace SOTS.Common.GlobalNPCs
             if(!npc.GetGlobalNPC<GlobalEntityNPC>().RecentlyTeleported)
                 GlobalEntity.DrawTimeFreeze(npc, spriteBatch, 1 - aiSpeedMultiplier);
         }
-        public void DrawPermanentDebuffs(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, Texture2D texture, ref int DebuffVariable, ref int Height)
+        public static void DrawPermanentDebuffs(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, Texture2D texture, ref int DebuffVariable, ref int Height)
         {
-            if (DebuffVariable <= 0)
-                return;
             int size = 0;
             for (int i = DebuffVariable; i > 0; i /= 10)
             {
                 size++;
             }
-            Vector2 pos = new Vector2(npc.Center.X, npc.position.Y);
+            Vector2 pos = new(npc.Center.X, npc.position.Y);
             pos.X += size * ((texture.Width / 11f) - 2) / 2f;
             pos.X += 4;
             pos.Y -= Height;
-            Vector2 origin = new Vector2(texture.Width / 22, texture.Height / 2);
+            Vector2 origin = new(texture.Width / 22, texture.Height / 2);
             Rectangle frame;
             for (int i = DebuffVariable; i > 0; i /= 10)
             {
@@ -384,25 +381,27 @@ namespace SOTS.Common.GlobalNPCs
             spriteBatch.Draw(texture, pos - screenPos, frame, drawColor, 0f, origin, 1f, SpriteEffects.None, 0f);
             Height += 24;
         }
-        private bool HasAnyCounter() =>
-            PlatinumCurse > 0 || HarvestCurse > 0 || DestableCurse > 0 ||
-            BleedingCurse > 0 || BlazingCurse > 0 || AnomalyCurse > 0 ||
-            BlightCurse > 0 || CrystalCurse > 0 || DamageCurse > 0;
         public override void PostDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             int height = 18;
-            if(HasAnyCounter())
-            {
+            if(PlatinumCurse > 0) //If statements help prevent NPCs from requesting textures when they are unneeded!
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/PlatinumCurse").Value, ref PlatinumCurse, ref height);
+            if(HarvestCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.SoulLootingColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Harvesting").Value, ref HarvestCurse, ref height);
+            if(DestableCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.DestabilizeColor, Request<Texture2D>("SOTS/Common/GlobalNPCs/Destabilized").Value, ref DestableCurse, ref height);
+            if(BleedingCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 0, 0), Request<Texture2D>("SOTS/Common/GlobalNPCs/Bleeding").Value, ref BleedingCurse, ref height);
+            if(BlazingCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, new Color(255, 200, 10), Request<Texture2D>("SOTS/Common/GlobalNPCs/BurntDefense").Value, ref BlazingCurse, ref height);
+            if(AnomalyCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.VoidAnomaly, Request<Texture2D>("SOTS/Common/GlobalNPCs/AnomalyCurse").Value, ref AnomalyCurse, ref height);
+            if(BlightCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, ColorHelper.ToothAcheLime, Request<Texture2D>("SOTS/Common/GlobalNPCs/BlightCurse").Value, ref BlightCurse, ref height);
+            if(CrystalCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.White, Request<Texture2D>("SOTS/Common/GlobalNPCs/CrystalCurse").Value, ref CrystalCurse, ref height);
+            if(DamageCurse > 0)
                 DrawPermanentDebuffs(npc, spriteBatch, screenPos, Color.Lerp(Color.White, ColorHelper.EarthColor, 0.66f), Request<Texture2D>("SOTS/Common/GlobalNPCs/DamageCurse").Value, ref DamageCurse, ref height);
-            }
         }
         public void StackDebuff(NPC npc, Player player, ref int Debuff, int amount = 1, int netType = 0)
         {
@@ -756,13 +755,9 @@ namespace SOTS.Common.GlobalNPCs
                         if(Main.netMode != NetmodeID.MultiplayerClient)
                         {
                             if (CrystalCurse > 0 || HighestCrystalCurseNumber < 4)
-                            {
                                 Projectile.NewProjectile(npc.GetSource_Misc("SOTS:HurtWhileDebuffed"), npc.position + new Vector2(Main.rand.NextFloat(npc.width), Main.rand.NextFloat(npc.height)), -npc.velocity, ProjectileType<CrystalExplosionSmall>(), 18, 2f, Main.myPlayer, 0, npc.whoAmI);
-                            }
                             else
-                            {
                                 Projectile.NewProjectile(npc.GetSource_Misc("SOTS:HurtWhileDebuffed"), npc.Center, -npc.velocity, ProjectileType<CrystalExplosionBig>(), 12 * (HighestCrystalCurseNumber + 1), 3f, Main.myPlayer, 0, npc.whoAmI);
-                            }
                         }
                         npc.velocity *= 0.9f; //Each explosion will drastically slow down the enemy
 
@@ -864,19 +859,19 @@ namespace SOTS.Common.GlobalNPCs
             bool hooked = false;
             bool darkArmed = false;
             bool isBubbled = false;
+            VineProjectileIndexes.Clear();
             for (int i = 0; i < Main.projectile.Length; i++)
             {
                 Projectile proj = Main.projectile[i];
                 if (proj.friendly && proj.active && proj.type == FluxSlimeBall)
                 {
-                    Projectiles.Minions.FluxSlimeBall slimeBall = proj.ModProjectile as Projectiles.Minions.FluxSlimeBall;
-                    if (slimeBall != null)
+                    if (proj.ModProjectile is Projectiles.Minions.FluxSlimeBall slimeBall)
                     {
                         if (slimeBall.targetID == npc.whoAmI && slimeBall.hasHit)
                         {
                             pinkied = true;
                             Projectile owner = Main.projectile[(int)proj.ai[0]];
-                            if(owner.type == ProjectileType<PetPutridPinkyCrystal>())
+                            if (owner.type == ProjectileType<PetPutridPinkyCrystal>())
                             {
                                 Vector2 toOwner = new Vector2(owner.Center.X, owner.position.Y - 8) - new Vector2(npc.Center.X, npc.position.Y + npc.height);
                                 float dist = toOwner.Length();
@@ -890,8 +885,7 @@ namespace SOTS.Common.GlobalNPCs
                 }
                 if (proj.friendly && proj.active && proj.type == Doomhook)
                 {
-                    Projectiles.Doomhook hook = proj.ModProjectile as Projectiles.Doomhook;
-                    if (hook != null)
+                    if (proj.ModProjectile is Projectiles.Doomhook hook)
                     {
                         if (hook.targetID == npc.whoAmI && hook.hasHit && !hook.letGo)
                         {
@@ -899,7 +893,7 @@ namespace SOTS.Common.GlobalNPCs
                             Projectile owner = Main.projectile[(int)proj.ai[0]];
                             if (owner.type == ProjectileType<Projectiles.DoomstickHoldOut>())
                             {
-                                if(!npc.boss)
+                                if (!npc.boss)
                                 {
                                     Vector2 toOwner = owner.Center - npc.Center;
                                     float dist = toOwner.Length();
@@ -908,7 +902,7 @@ namespace SOTS.Common.GlobalNPCs
                                     toOwner *= 4.8f + mult;
                                     npc.position += toOwner;
                                 }
-                                else if(!proj.TryGetGlobalProjectile<FakePlayerProjectile>(out FakePlayerProjectile fpp) || fpp.FakeOwnerIdentity == -1)
+                                else if (!proj.TryGetGlobalProjectile<FakePlayerProjectile>(out FakePlayerProjectile fpp) || fpp.FakeOwnerIdentity == -1)
                                 {
                                     Player player = Main.player[proj.owner];
                                     Vector2 toNPC = npc.Center - player.Center;
@@ -968,10 +962,9 @@ namespace SOTS.Common.GlobalNPCs
                     }
                     if(contains && !npc.immortal && npc.type != NPCType<BloomingHook>() && npc.realLife == -1)
                     {
-                        if(isFlower)
-                        {
+                        VineProjectileIndexes.Add(proj.whoAmI);
+                        if (isFlower)
                             flowered++;
-                        }
                         else
                             darkArmed = true;
                         if (flowered <= 1)
@@ -1205,58 +1198,53 @@ namespace SOTS.Common.GlobalNPCs
                 }
             }
         }
+        public readonly List<int> VineProjectileIndexes = [];
         public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            int BloomingHook = NPCType<BloomingHook>();
-            for (int i = 0; i < Main.maxNPCs; i++)
+            if (VineProjectileIndexes.Count > 0 && npc.realLife == -1)
             {
-                Projectile proj = Main.projectile[i];
-                if (!proj.friendly && proj.active && (proj.type == FloweringBud || proj.type == ProjEvilGrowth) && proj.timeLeft < 8998)
+                Texture2D evilArm = Mod.Assets.Request<Texture2D>("Projectiles/Evil/EvilArm").Value;
+                Texture2D rexVine = Mod.Assets.Request<Texture2D>("Projectiles/BiomeChest/TangleGrowthVine").Value;
+                for (int j = 0; j <  VineProjectileIndexes.Count; j++)
                 {
-                    bool contains = false;
-                    if(proj.type == FloweringBud)
+                    int whoAmI = VineProjectileIndexes[j];
+                    Projectile proj = Main.projectile[whoAmI];
+                    if (!proj.active)
+                        continue;
+                    Texture2D texture2;
+                    Color color;
+                    bool isEvilGrowth = proj.type == ProjEvilGrowth;
+                    if (isEvilGrowth)
                     {
-                        FloweringBud flower = proj.ModProjectile as FloweringBud;
-                        if (flower.effected[npc.whoAmI])
-                            contains = true;
+                        texture2 = evilArm;
+                        color = new Color(ColorHelper.EvilColor.R, ColorHelper.EvilColor.G, ColorHelper.EvilColor.B);
                     }
-                    else if(proj.type == ProjEvilGrowth)
+                    else
                     {
-                        EvilGrowth evil = proj.ModProjectile as EvilGrowth;
-                        if (evil.effected[npc.whoAmI])
-                            contains = true;
+                        texture2 = rexVine;
+                        color = Color.White;
                     }
-                    if (contains && npc.type != BloomingHook && npc.realLife == -1)
+                    float scale = proj.scale;
+                    if (proj.type == FloweringBud)
+                        scale *= 0.7f;
+                    else
+                        scale *= proj.timeLeft / (float)EvilGrowth.MaxTimeLeft;
+                    Vector2 drawPos;
+                    Vector2 betweenPositions = npc.Center - proj.Center;
+                    float rotation = betweenPositions.ToRotation();
+                    float max = betweenPositions.Length() / (texture2.Width * scale);
+                    Vector2 origin = new(texture2.Width / 2, texture2.Height / 2);
+                    for (int k = 0; k < max; k++)
                     {
-                        Texture2D texture2 = Mod.Assets.Request<Texture2D>("Projectiles/BiomeChest/TangleGrowthVine").Value;
-                        Color color = Color.White;
-                        if (proj.type == ProjEvilGrowth)
+                        drawPos = npc.Center + -betweenPositions * (k / max) - screenPos;
+                        if (k == 0 && isEvilGrowth)
                         {
-                            color = new Color(ColorHelper.EvilColor.R, ColorHelper.EvilColor.G, ColorHelper.EvilColor.B);
-                            texture2 = Mod.Assets.Request<Texture2D>("Projectiles/Evil/EvilArm").Value;
+                            Texture2D texture3 = Mod.Assets.Request<Texture2D>("Projectiles/Evil/EvilHand").Value;
+                            Main.spriteBatch.Draw(texture3, drawPos, null, color, rotation + MathHelper.Pi / 2, new Vector2(texture3.Width / 2, texture3.Height / 2), scale * 1.4f, SpriteEffects.None, 0f);
                         }
-                        float scale = proj.scale;
-                        if (proj.type == FloweringBud)
-                            scale *= 0.7f;
                         else
                         {
-                            scale *= (proj.timeLeft / (float)EvilGrowth.MaxTimeLeft);
-                        }
-                        Vector2 drawPos;
-                        Vector2 betweenPositions = npc.Center - proj.Center;
-                        float max = betweenPositions.Length() / (texture2.Width * scale);
-                        for (int k = 0; k < max; k++)
-                        {
-                            drawPos = npc.Center + -betweenPositions * (k / max) - screenPos;
-                            if (k == 0 && proj.type == ProjEvilGrowth)
-                            {
-                                Texture2D texture3 = Mod.Assets.Request<Texture2D>("Projectiles/Evil/EvilHand").Value;
-                                Main.spriteBatch.Draw(texture3, drawPos, null, color, betweenPositions.ToRotation() + MathHelper.Pi/2, new Vector2(texture3.Width / 2, texture3.Height / 2), scale * 1.4f, SpriteEffects.None, 0f);
-                            }
-                            else
-                            {
-                                Main.spriteBatch.Draw(texture2, drawPos, null, color, betweenPositions.ToRotation(), new Vector2(texture2.Width / 2, texture2.Height / 2), scale, SpriteEffects.None, 0f);
-                            }
+                            Main.spriteBatch.Draw(texture2, drawPos, null, color, rotation, origin, scale, SpriteEffects.None, 0f);
                         }
                     }
                 }
@@ -1264,15 +1252,15 @@ namespace SOTS.Common.GlobalNPCs
             if(npc.HasBuff(BuffType<Infected>()) && !npc.immortal)
             {
                 Texture2D texture = Terraria.GameContent.TextureAssets.Projectile[ProjectileType<Pathogen>()].Value;
-                Vector2 drawOrigin = new Vector2(texture.Width / 2, texture.Height / 2);
+                Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
                 Color color;
                 float dimensions = (float)Math.Sqrt(npc.width * npc.height);
+                float length = dimensions;
                 int max = (int)(dimensions / 6 + 3) * 10;
                 for (int k = 0; k < max; k++)
                 {
                     float total = 3600f / max;
                     float counter = (float)(Main.GlobalTimeWrappedHourly * 60);
-                    float length = dimensions;
                     Vector2 lengthMod = new Vector2(length / 24f, 0).RotatedBy(MathHelper.ToRadians(counter * 5));
                     Vector2 circularLength = new Vector2(length / 16f + lengthMod.X, 0).RotatedBy(MathHelper.ToRadians(k * total + counter * 2));
                     Vector2 circularPos = new Vector2(length, 0).RotatedBy(MathHelper.ToRadians(k * total * 0.1f));
