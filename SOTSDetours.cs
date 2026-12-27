@@ -86,7 +86,8 @@ namespace SOTS
 			On_WorldGen.FillWallHolesInSpot += Worldgen_FillWallHolesInSpot;
 
 			//1.4 ZombieHand
-			On_Player.ItemCheck_MeleeHitNPCs += Player_ItemCheck_MeleeHitNPCs;
+			//REMOVED AS IT IS NO LONGER NEEDED WITH MORE OVERRIDES
+			//On_Player.ItemCheck_MeleeHitNPCs += Player_ItemCheck_MeleeHitNPCs;
 			Main.OnPreDraw += Main_OnPreDraw;
 
 			//Belpohegor Ring
@@ -375,7 +376,7 @@ namespace SOTS
 			}
 			orig(self, x, y, pickPower);
 		}
-		private static void Player_ItemCheck_MeleeHitNPCs(On_Player.orig_ItemCheck_MeleeHitNPCs orig, Player self, Item sItem, Rectangle itemRectangle, int originalDamage, float knockBack)
+        /*private static void Player_ItemCheck_MeleeHitNPCs(On_Player.orig_ItemCheck_MeleeHitNPCs orig, Player self, Item sItem, Rectangle itemRectangle, int originalDamage, float knockBack)
 		{
 			bool zombieHand = SOTSPlayer.ModPlayer(self).CanKillNPC;
 			bool[] saveFriendly = new bool[200];
@@ -399,7 +400,7 @@ namespace SOTS
 				}
 			}
 		}
-		/*private static void NPC_UpdateCollision(On_NPC.orig_UpdateCollision orig, NPC self)
+		private static void NPC_UpdateCollision(On_NPC.orig_UpdateCollision orig, NPC self)
 		{
 			if (self.active)
 			{
@@ -410,7 +411,7 @@ namespace SOTS
 			}
 			orig(self);
 		}*/
-		private static void NPC_UpdateNPC_Inner(On_NPC.orig_UpdateNPC_Inner orig, NPC self, int i)
+        private static void NPC_UpdateNPC_Inner(On_NPC.orig_UpdateNPC_Inner orig, NPC self, int i)
 		{
 			if (self.active)
 			{

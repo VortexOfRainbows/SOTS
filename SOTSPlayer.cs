@@ -702,9 +702,7 @@ namespace SOTS
 		public override bool? CanHitNPCWithItem(Item item, NPC target)
 		{
 			if (CanKillNPC && item.DamageType == DamageClass.Melee && target.townNPC)
-			{
-				return null;
-			}
+				return true;
 			return base.CanHitNPCWithItem(item, target);
 		}
 		public void ResetVisionID(int newNumber, bool serverCommand = false, bool animate = false)

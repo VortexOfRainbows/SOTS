@@ -65,6 +65,13 @@ N/A
 
 Daily Log:
 
+12/26/26
+1. Rework Zombie Hand to no longer use a detour that queries every enemy every frame to work.
+	1. This code was written poorly so it also ran checks even when you weren't wearing it.
+	2. Now it simply uses the built-in tModLoader hook.
+	3. Overall this should remove ~200 extraneous steps, including some expensive ones; a minor overhead performance improvement
+2. NEXT: DrawNPCEffectsOnce
+
 12/23/26
 1. Merge Russian Localization Fixes PR
 2. Debuff NPC PreDraw() no longer searches the first 200 projectile slots for vine projectiles to draw to
@@ -74,7 +81,6 @@ Daily Log:
 	4. A few more minor optimizations in PreDraw() for vine drawing
 	5. Tested in Multiplayer, so it should work
 	6. Overall this should remove 200+ extraneous steps per enemy; a fairly minor overhead performance improvement
-3. NEXT: DrawNPCEffectsOnce, SkipMeleeHitScans (Zombie Hand)
 
 --- Hotfix 0.25.1.10 ---
 
